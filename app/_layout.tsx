@@ -1,29 +1,46 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import React from 'react';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+const AsistenteVirtual = () => {
+	return (
+		<View style={styles.container}>
+			<Text style={styles.title}>Asistente Virtual para Ciegos</Text>
+			<TouchableOpacity style={styles.circularButton} onPress={() => {
+				console.log('Botón de cámara presionado');
+			}}>
+				<Text style={styles.buttonText}>Abrir Cámara</Text>
+			</TouchableOpacity>
+		</View>
+	);
+};
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+const styles = StyleSheet.create({
+	container: {
+		flex: 1,
+		justifyContent: 'center',
+		alignItems: 'center',
+		backgroundColor: '#000',
+	},
+	title: {
+		fontSize: 24,
+		fontWeight: 'bold',
+		color: '#fff',
+		marginBottom: 40,
+	},
+	circularButton: {
+		backgroundColor: '#888',
+		width: 400,
+		height: 400,
+		borderRadius: 300,
+		justifyContent: 'center',
+		alignItems: 'center',
+	},
+	buttonText: {
+		color: '#fff',
+		fontSize: 20,
+		fontWeight: 'bold',
+		textAlign: 'center',
+	},
+});
 
-  if (!loaded) {
-    // Async font loading only occurs in development.
-    return null;
-  }
-
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
-}
+export default AsistenteVirtual;
