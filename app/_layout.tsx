@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-const AsistenteVirtual = () => {
+const Layout = () => {
 	return (
 		<View style={styles.container}>
 			<Text style={styles.title}>Asistente Virtual para Ciegos</Text>
@@ -43,4 +43,4 @@ const styles = StyleSheet.create({
 	},
 });
 
-export default AsistenteVirtual;
+export default Layout;
