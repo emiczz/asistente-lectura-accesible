@@ -1,0 +1,51 @@
+.camera-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background-color: #111;
+    color: white;
+}
+
+.open-button {
+    background-image: url('./img/camara-img.jpeg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    width: 400px;
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 200px;
+    cursor: pointer;
+    height: 400px;
+}
+
+.camera {
+    width: 100%;
+    height: 100%;
+}
+
+.loading {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.permission-container {
+    text-align: center;
+    margin-top: 40px;
+}
+
+.permission-container button {
+    background-color: #43a047;
+    color: white;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.permission-container button:hover {
+    background-color: #2e7d32;
+}
