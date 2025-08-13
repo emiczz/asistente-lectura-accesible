@@ -5,7 +5,7 @@ const styles = StyleSheet.create({
 		flex: 1,
 		alignItems: 'center',
 		justifyContent: 'center',
-		backgroundColor: '#111',
+		backgroundColor: '#a1a1a1ff',
 	},
 	openButton: {
 		width: 400,
