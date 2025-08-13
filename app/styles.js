@@ -11,9 +11,10 @@ const styles = StyleSheet.create({
 		width: 400,
 		height: 400,
 		borderRadius: 200,
-		backgroundColor: '#888',
+		backgroundColor: '#000',
 		justifyContent: 'center',
 		alignItems: 'center',
+		elevation: 9,
 	},
 	openButtonText: {
 		color: 'white',
