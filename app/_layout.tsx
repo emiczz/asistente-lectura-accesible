@@ -40,7 +40,7 @@ export default function CameraScreen() {
 			{!isCameraOpen ? (
 				<TouchableOpacity onPress={() => setIsCameraOpen(true)} style={styles.openButtonContainer}>
 					<ImageBackground
-						source={require('./img/camara-img.png')} // Ajusta esta ruta a la ubicación de tu imagen
+						source={require('./img/camara-img.png')}
 						style={styles.openButton}
 						imageStyle={styles.openButtonImage}
 					>
