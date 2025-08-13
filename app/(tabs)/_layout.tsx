@@ -14,6 +14,11 @@ const App = () => {
         <Text style={styles.contentText}>Contenido principal</Text>
       </View>
 
+          <View style={styles.content}>
+        <Text style={styles.contentText}>Contenido principal</Text>
+      </View>
+      
+
       <View style={styles.footer}>
         <Text style={styles.footerText}>Pie de página</Text>
       </View>
