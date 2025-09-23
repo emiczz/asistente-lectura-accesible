@@ -1,50 +1,87 @@
-const { onRequest } = require("firebase-functions/v2/https");
+const functions = require("firebase-functions");
 const express = require("express");
-const cors = require("cors");
-
-const vision = require("@google-cloud/vision");
-const textToSpeech = require("@google-cloud/text-to-speech");
-
-// Inicializar clientes de Google
-const visionClient = new vision.ImageAnnotatorClient();
-const ttsClient = new textToSpeech.TextToSpeechClient();
+const axios = require("axios");
+const FormData = require("form-data");
+const multer = require("multer"); 
+require("dotenv").config();
 
 const app = express();
-app.use(cors({ origin: true }));
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json());
 
-// Endpoint POST /process
-app.post("/process", async (req, res) => {
+// Configuración de multer en memoria
+const upload = multer({ storage: multer.memoryStorage() });
+
+/**
+ * OCR desde URL pública
+ * Ejemplo Body JSON:
+ * { "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Example_text.png" }
+ */
+app.post("/ocr", async (req, res) => {
   try {
-    const { imageBase64 } = req.body;
-    if (!imageBase64) {
-      return res.status(400).send({ error: "Falta la imagen en base64" });
+    const { imageUrl } = req.body;
+    if (!imageUrl) {
+      return res.status(400).json({ error: "Falta el campo imageUrl" });
     }
 
-    // 1. OCR con Vision
-    const [result] = await visionClient.textDetection({
-      image: { content: imageBase64 },
-    });
-    const detections = result.textAnnotations;
-    const text = detections.length > 0 ? detections[0].description : "";
+    const form = new FormData();
+    form.append("url", imageUrl);
+    form.append("language", "spa");
 
-    // 2. Texto a voz
-    const [audioResponse] = await ttsClient.synthesizeSpeech({
-      input: { text },
-      voice: { languageCode: "es-AR", ssmlGender: "FEMALE" },
-      audioConfig: { audioEncoding: "MP3" },
+    const resp = await axios.post("https://api.ocr.space/parse/image", form, {
+      headers: {
+        apikey: process.env.OCR_SPACE_API_KEY,
+        ...form.getHeaders(),
+      },
     });
 
-    const audioBase64 = audioResponse.audioContent.toString("base64");
+    const data = resp.data;
+    if (data.IsErroredOnProcessing) {
+      return res.status(500).json({ error: data.ErrorMessage });
+    }
 
-    res.send({ text, audioBase64 });
+    const text = data.ParsedResults?.map(r => r.ParsedText).join("\n");
+    return res.json({ text });
   } catch (err) {
-    console.error(err);
-    res.status(500).send({ error: "Error procesando la imagen" });
+    console.error(err.message);
+    return res.status(500).json({ error: "OCR request failed" });
   }
 });
 
-// Exportar todo en un solo endpoint
-exports.api = onRequest(app);
+/**
+ * OCR desde archivo subido (foto desde PC o celular)
+ * Se envía con Body → form-data → key: file (tipo File)
+ */
+app.post("/ocr-upload", upload.single("file"), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: "No se envió ningún archivo" });
+    }
+
+    const form = new FormData();
+    form.append("file", req.file.buffer, req.file.originalname);
+    form.append("language", "spa");
+
+    const resp = await axios.post("https://api.ocr.space/parse/image", form, {
+      headers: {
+        apikey: process.env.OCR_SPACE_API_KEY,
+        ...form.getHeaders(),
+      },
+    });
+
+    const data = resp.data;
+    if (data.IsErroredOnProcessing) {
+      return res.status(500).json({ error: data.ErrorMessage });
+    }
+
+    const text = data.ParsedResults?.map(r => r.ParsedText).join("\n");
+    return res.json({ text });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "OCR upload failed" });
+  }
+});
+
+// Exportar como función de Firebase
+exports.api = functions.https.onRequest(app);
 
 
