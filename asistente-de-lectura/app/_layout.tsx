@@ -42,7 +42,6 @@ export default function CameraScreen() {
 		<View style={styles.cameraContainer}>
 			{!isCameraOpen ? (
 				<>
-					{/* 👉 Muestra la última foto tomada si existe */}
 					{photo && (
 						<Image source={{ uri: photo }} style={styles.preview} />
 					)}
