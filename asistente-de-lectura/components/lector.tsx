@@ -31,7 +31,7 @@ export default function Lector() {
 
     try {
       const picture = await cameraRef.current.takePictureAsync({
-        quality: 0.6,
+        quality: 0.4,
         base64: false,
       });
       
