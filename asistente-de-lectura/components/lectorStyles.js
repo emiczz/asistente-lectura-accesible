@@ -12,7 +12,7 @@ export default StyleSheet.create({
   },
   gradientBackground: {
     flex: 1,
-    backgroundColor: '#E6D5FF',
+    backgroundColor: '#0d0432ff',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
@@ -27,25 +27,25 @@ export default StyleSheet.create({
     marginBottom: 30,
   },
   cameraIconCircle: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
+    width: 350,
+    height: 350,
+    borderRadius: 180,
     backgroundColor: 'white',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: '#ffffffff',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 1,
     shadowRadius: 12,
     elevation: 10,
   },
   cameraIcon: {
-    fontSize: 90,
+    fontSize: 140,
   },
   instructionText: {
-    fontSize: 18,
+    fontSize: 23,
     fontWeight: '600',
-    color: '#333',
+    color: '#ffffffff',
     textAlign: 'center',
     paddingHorizontal: 40,
     marginTop: 20,
@@ -70,9 +70,9 @@ export default StyleSheet.create({
   top: '10%',
   left: '8%',
   right: '8%',
-  aspectRatio: 0.7,  // Proporción tipo A4 (21x29.7cm)
+  aspectRatio: 0.48,  // Proporción tipo A4 (21x29.7cm)
   borderWidth: 3,
-  borderColor: '#4CAF50',
+  borderColor: '#ddff00ff',
   borderStyle: 'dashed',
   borderRadius: 10,
   },  
@@ -87,14 +87,14 @@ export default StyleSheet.create({
     textAlign: 'center',
   },
   captureButton: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 190,
+    height: 190,
+    borderRadius: 100,
     backgroundColor: 'white',
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 4,
-    borderColor: '#4A90E2',
+    borderColor: '#958b8bff',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
@@ -102,10 +102,10 @@ export default StyleSheet.create({
     elevation: 10,
   },
   captureButtonInner: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: '#4A90E2',
+    width: 160,
+    height: 160,
+    borderRadius: 100,
+    backgroundColor: '#8e8c8cff',
   },
 
   // ============================================
@@ -119,7 +119,7 @@ export default StyleSheet.create({
   processingText: {
     fontSize: 26,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#ffffffff',
     marginBottom: 30,
   },
   processingImage: {
@@ -141,7 +141,7 @@ export default StyleSheet.create({
   },
   processingSubtext: {
     fontSize: 16,
-    color: '#666',
+    color: '#e7e7e7ff',
     marginTop: 20,
   },
 
