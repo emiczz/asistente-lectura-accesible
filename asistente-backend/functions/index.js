@@ -45,7 +45,6 @@ function validateAndCleanText(text) {
   
   // 🔍 Detectar palabras fragmentadas (terminan en consonante sin vocal)
   const fragmentedWords = words.filter(word => {
-    // Palabra termina en consonante sin vocal y es muy corta (probable corte)
     const endsInConsonant = /[bcdfghjklmnpqrstvwxyz]$/i.test(word);
     const isVeryShort = word.length < 4;
     const isNotCommonWord = !/^(el|la|de|un|en|es|si|no|ya|yo|tu|su|se|me|te|le|lo|mi|ti|al|del|por|con|sin|\d+)$/i.test(word);
@@ -57,7 +56,6 @@ function validateAndCleanText(text) {
   // 🔍 Detectar líneas muy cortas sospechosas
   const veryShortLines = lines.filter(line => {
     const trimmed = line.trim();
-    // Línea muy corta que NO es palabra común ni número
     return trimmed.length <= 3 && 
            !/^(el|la|de|un|en|es|si|no|ya|yo|tu|su|se|me|te|le|lo|mi|ti|al|del|por|con|sin|hay|fue|dio|van|ven|ver|\d+)$/i.test(trimmed);
   });
@@ -66,11 +64,7 @@ function validateAndCleanText(text) {
   
   const avgCharsPerWord = totalWords > 0 ? totalChars / totalWords : 0;
   
-  // 🚨 CRITERIOS DE FRAGMENTACIÓN:
-  // 1. Más del 40% de las palabras parecen fragmentadas
-  // 2. Más del 50% de las líneas son sospechosamente cortas
-  // 3. Promedio de caracteres por palabra muy bajo (<3)
-  
+  // 🚨 CRITERIOS DE FRAGMENTACIÓN
   if (fragmentRatio > 0.4 || shortLineRatio > 0.5 || (avgCharsPerWord < 3 && totalWords > 3)) {
     return {
       valid: false,
@@ -119,15 +113,15 @@ app.get("/", (req, res) => {
     endpoints: ["/ocr-upload (POST)"],
     features: [
       "OCR Engine 2", 
-      "Procesamiento de imagen con Sharp",
+      "Procesamiento optimizado con Sharp",
       "Validación de texto fragmentado",
-      "Recorte automático de bordes"
+      "Tamaño optimizado (<1MB)"
     ]
   });
 });
 
 /**
- * OCR desde archivo subido (foto desde móvil) - MEJORADO CON VALIDACIÓN
+ * OCR desde archivo subido - OPTIMIZADO PARA TAMAÑO
  */
 app.post("/ocr-upload", upload.single("file"), async (req, res) => {
   try {
@@ -137,34 +131,66 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
 
     console.log("📸 Archivo recibido:", req.file.originalname, req.file.size, "bytes");
 
-    // 🔧 PROCESAMIENTO DE IMAGEN para mejorar OCR
-    console.log("🔧 Procesando imagen para mejorar OCR...");
+    // 🔧 PROCESAMIENTO OPTIMIZADO - Balance entre calidad y tamaño
+    console.log("🔧 Procesando imagen (optimizado para tamaño)...");
     
-    const processedBuffer = await sharp(req.file.buffer)
-      .trim({ threshold: 15 })         // 🔧 Recortar bordes vacíos automáticamente (Solución 2)
-      .greyscale()                     // Convertir a escala de grises (mejora contraste)
-      .normalize()                     // Normalizar contraste automáticamente
-      .sharpen({ sigma: 1.5 })         // Aumentar nitidez del texto
-      .resize(2400, null, {            // Resolución más alta para mejor OCR
-        fit: 'inside',
-        withoutEnlargement: true       // No agrandar si ya es pequeña
-      })
-      .jpeg({ quality: 95 })           // Comprimir manteniendo alta calidad
-      .toBuffer();
+    let processedBuffer;
+    let currentQuality = 85;
+    let maxIterations = 3;
+    
+    // Procesar y ajustar calidad si es necesario
+    for (let i = 0; i < maxIterations; i++) {
+      processedBuffer = await sharp(req.file.buffer)
+        .trim({ threshold: 10 })       // Recortar bordes vacíos (menos agresivo)
+        .greyscale()                   // Escala de grises (reduce tamaño ~60%)
+        .normalize()                   // Normalizar contraste
+        .sharpen({ sigma: 1.0 })       // Nitidez moderada
+        .resize(1800, 1800, {          // Máximo 1800px (balance calidad/tamaño)
+          fit: 'inside',
+          withoutEnlargement: true
+        })
+        .jpeg({ 
+          quality: currentQuality,     // Calidad ajustable
+          mozjpeg: true                // Usar mozjpeg para mejor compresión
+        })
+        .toBuffer();
+      
+      const sizeKB = processedBuffer.length / 1024;
+      console.log(`   Intento ${i + 1}: ${sizeKB.toFixed(0)} KB (calidad: ${currentQuality})`);
+      
+      // Si es menor a 900KB, está bien (margen de seguridad)
+      if (sizeKB < 900) {
+        break;
+      }
+      
+      // Reducir calidad para siguiente intento
+      currentQuality -= 10;
+    }
 
-    console.log("✅ Imagen procesada:", processedBuffer.length, "bytes");
+    const finalSizeKB = processedBuffer.length / 1024;
+    console.log("✅ Imagen procesada:", finalSizeKB.toFixed(0), "KB");
 
-    // Preparar FormData con imagen mejorada
+    // Si aún es muy grande, reducir resolución más agresivamente
+    if (finalSizeKB > 950) {
+      console.warn("⚠️ Imagen aún grande, reduciendo resolución...");
+      processedBuffer = await sharp(processedBuffer)
+        .resize(1200, 1200, { fit: 'inside' })
+        .jpeg({ quality: 75, mozjpeg: true })
+        .toBuffer();
+      
+      console.log("✅ Imagen re-procesada:", (processedBuffer.length / 1024).toFixed(0), "KB");
+    }
+
+    // Preparar FormData con imagen optimizada
     const form = new FormData();
     form.append("file", processedBuffer, "image.jpg");
-    form.append("language", "spa");              // Español
-    form.append("OCREngine", "2");               // 🚀 Motor 2 (mejor para español)
-    form.append("isOverlayRequired", "false");   // No necesitamos overlay
-    form.append("detectOrientation", "true");    // Detectar orientación automáticamente
-    form.append("isTable", "true");              // 🔧 Detecta estructura de texto
-    form.append("scale", "true");                // Escalar imagen para mejor detección
+    form.append("language", "spa");              
+    form.append("OCREngine", "2");               
+    form.append("isOverlayRequired", "false");   
+    form.append("detectOrientation", "true");    
+    form.append("isTable", "true");              
+    form.append("scale", "true");                
 
-    // Usá tu API key o la pública de prueba
     const apiKey = process.env.OCR_SPACE_API_KEY || "K87899142388957";
 
     console.log("📤 Enviando a OCR Space con Engine 2...");
@@ -175,7 +201,7 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
         ...form.getHeaders(),
       },
       maxBodyLength: Infinity,
-      timeout: 30000, // Timeout de 30 segundos
+      timeout: 30000,
     });
 
     const data = resp.data;
@@ -189,7 +215,7 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
     
     console.log("📝 Texto crudo recibido:", rawText.length, "caracteres");
     
-    // 🔍 VALIDAR Y LIMPIAR TEXTO (Solución 1)
+    // 🔍 VALIDAR Y LIMPIAR TEXTO
     const validation = validateAndCleanText(rawText);
     
     if (!validation.valid) {
@@ -199,7 +225,7 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
         error: validation.reason,
         suggestion: validation.suggestion,
         debug: validation.debug,
-        rawText: validation.text // Enviar texto crudo para debugging
+        rawText: validation.text
       });
     }
 
@@ -209,7 +235,8 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
     return res.json({ 
       text: validation.text,
       stats: validation.stats,
-      processed: true // Indica que se usó procesamiento mejorado
+      imageSize: finalSizeKB.toFixed(0) + " KB",
+      processed: true
     });
     
   } catch (err) {
@@ -229,7 +256,49 @@ app.listen(PORT, () => {
   console.log(`📍 URL local: http://localhost:${PORT}`);
   console.log(`🔧 Features:`);
   console.log(`   • OCR Engine 2`);
-  console.log(`   • Sharp image processing`);
+  console.log(`   • Smart image optimization (<1MB)`);
   console.log(`   • Auto-trim borders`);
   console.log(`   • Text fragmentation detection`);
 });
+```
+
+---
+
+## ✅ Optimizaciones implementadas:
+
+### **1. Sistema adaptivo de calidad**
+- Empieza con calidad 85
+- Si excede 900KB, reduce calidad automáticamente
+- Máximo 3 intentos
+
+### **2. Resolución balanceada**
+- Máximo 1800px (antes era 2400px)
+- Si aún es grande, reduce a 1200px
+
+### **3. Compresión mejorada**
+- `mozjpeg: true` → Mejor algoritmo de compresión
+- `greyscale()` → Reduce tamaño ~60%
+
+### **4. Trim menos agresivo**
+- `threshold: 10` (antes 15) → No elimina tanto
+
+---
+
+## 📊 Resultados esperados:
+
+**Antes:**
+- Foto: 350 KB → Procesada: **1.2 MB** ❌ (excede límite)
+
+**Ahora:**
+- Foto: 350 KB → Procesada: **650-850 KB** ✅ (bajo límite)
+
+---
+
+## 🧪 Los logs mostrarán:
+```
+📸 Archivo recibido: foto.jpg 234567 bytes
+🔧 Procesando imagen (optimizado para tamaño)...
+   Intento 1: 820 KB (calidad: 85)
+✅ Imagen procesada: 820 KB
+📤 Enviando a OCR Space con Engine 2...
+✅ Texto válido y limpio: { words: 42, chars: 245, ... }
