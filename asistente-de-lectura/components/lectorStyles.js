@@ -66,13 +66,16 @@ export default StyleSheet.create({
     paddingVertical: 50,
   },
   frameGuide: {
-    width: width * 0.8,
-    height: height * 0.5,
-    borderWidth: 3,
-    borderColor: 'rgba(255, 255, 255, 0.8)',
-    borderRadius: 20,
-    borderStyle: 'dashed',
-  },
+  position: 'absolute',
+  top: '10%',
+  left: '8%',
+  right: '8%',
+  aspectRatio: 0.7,  // Proporción tipo A4 (21x29.7cm)
+  borderWidth: 3,
+  borderColor: '#4CAF50',
+  borderStyle: 'dashed',
+  borderRadius: 10,
+  },  
   cameraInstruction: {
     fontSize: 18,
     fontWeight: 'bold',
