@@ -1,112 +1,321 @@
-import React, { useRef, useState, useEffect } from "react";
-import { View, TouchableOpacity, StyleSheet, ActivityIndicator } from "react-native";
-import { Camera } from "expo-camera";
-import * as Speech from "expo-speech";
-import * as Haptics from "expo-haptics";
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Speech from 'expo-speech';
+import React, { useRef, useState } from 'react';
+import { 
+  ActivityIndicator, 
+  Alert, 
+  Image, 
+  Text, 
+  TouchableOpacity, 
+  View,
+  Vibration 
+} from 'react-native';
+import styles from './lectorStyles';
 
-const API_URL = "https://us-central1-app-practica-profesionalizante.cloudfunctions.net/api/ocr-upload";
+// 🔧 CONFIGURACIÓN DEL BACKEND
+const BACKEND_URL = 'https://asistente-backend-qfhg.onrender.com';
 
-
-// 🔸 reemplazá con la URL real de tu función Firebase
+type Screen = 'initial' | 'camera' | 'processing' | 'audio';
 
 export default function Lector() {
-  const cameraRef = useRef<Camera | null>(null);
-  const [permission, requestPermission] = Camera.useCameraPermissions();
-  const [loading, setLoading] = useState(false);
-  const [lastText, setLastText] = useState("");
+  const [permission, requestPermission] = useCameraPermissions();
+  const [currentScreen, setCurrentScreen] = useState<Screen>('initial');
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [extractedText, setExtractedText] = useState<string>('');
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [error, setError] = useState<string>('');
+  const cameraRef = useRef<CameraView>(null);
 
-  useEffect(() => {
-    if (!permission) {
-      requestPermission();
-    } else if (!permission.granted) {
-      Speech.speak("Necesito permiso para usar la cámara", { language: "es-ES" });
-    } else {
-      Speech.speak("Toca la pantalla para tomar una foto y leer el texto", { language: "es-ES" });
-    }
-  }, [permission]);
+  const takePicture = async () => {
+    if (!cameraRef.current) return;
 
-  const speakText = (text: string) => {
-    const chunkSize = 2800;
-    for (let i = 0; i < text.length; i += chunkSize) {
-      Speech.speak(text.slice(i, i + chunkSize), { language: "es-ES" });
+    try {
+      const picture = await cameraRef.current.takePictureAsync({
+        quality: 0.6,
+        base64: false,
+      });
+      
+      console.log('📸 Foto tomada:', picture.uri);
+      Vibration.vibrate(100);
+      
+      setPhoto(picture.uri);
+      setCurrentScreen('processing');
+      await processImageOCR(picture.uri);
+      
+    } catch (error) {
+      console.error('❌ Error al tomar foto:', error);
+      Alert.alert('Error', 'No se pudo tomar la foto');
+      setCurrentScreen('initial');
     }
   };
 
-const takePicture = async () => {
-  if (loading || !cameraRef.current) return;
+  const processImageOCR = async (imageUri: string) => {
+    try {
+      console.log('🔍 Procesando OCR...');
+      
+      const formData = new FormData();
+      const filename = imageUri.split('/').pop() || 'photo.jpg';
+      const match = /\.(\w+)$/.exec(filename);
+      const type = match ? `image/${match[1]}` : 'image/jpeg';
 
-  setLoading(true);
-  try {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-    const photo = await cameraRef.current.takePictureAsync({ quality: 0.6 });
+      formData.append('file', {
+        uri: imageUri,
+        name: filename,
+        type: type,
+      } as any);
 
-    console.log("📸 Foto tomada:", photo.uri);
+      console.log('📤 Enviando imagen al backend...');
 
-    const formData = new FormData();
-    formData.append("file", {
-      uri: photo.uri,
-      type: "image/jpeg",
-      name: "foto.jpg",
-    });
+      const response = await fetch(`${BACKEND_URL}/ocr-upload`, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
 
-    Speech.speak("Procesando imagen", { language: "es-ES" });
-    console.log("🚀 Enviando imagen al servidor...");
+      console.log('📥 Respuesta recibida:', response.status, response.statusText);
 
-    const resp = await fetch(API_URL, {
-      method: "POST",
-      body: formData,
-    });
+      const contentType = response.headers.get('content-type');
+      console.log('📋 Content-Type:', contentType);
+      
+      if (!contentType || !contentType.includes('application/json')) {
+        const text = await response.text();
+        console.error('❌ Respuesta no es JSON:', text.substring(0, 200));
+        throw new Error('El servidor no devolvió JSON válido. Puede estar hibernado o hay un error.');
+      }
 
-    console.log("Respuesta recibida:", resp.status);
-    const data = await resp.json();
-    console.log("Resultado OCR:", data);
+      const data = await response.json();
 
-    if (data.text) {
-      setLastText(data.text);
-      Speech.speak("Texto detectado. Leyendo...", { language: "es-ES" });
-      speakText(data.text);
-    } else {
-      Speech.speak("No se detectó texto.", { language: "es-ES" });
+      if (!response.ok) {
+        throw new Error(data.error || 'Error en el servidor');
+      }
+
+      const text = data.text || '';
+      
+      if (!text || text.trim().length === 0) {
+        throw new Error('No se detectó texto en la imagen. Intenta con mejor iluminación.');
+      }
+
+      console.log('✅ Texto extraído:', text.substring(0, 100) + '...');
+      
+      setExtractedText(text);
+      setError('');
+      setCurrentScreen('audio');
+      
+      setTimeout(() => playAudio(text), 500);
+      
+    } catch (error: any) {
+      console.error('❌ Error en OCR:', error);
+      setError(error.message || 'Error al procesar la imagen');
+      
+      Alert.alert(
+        'Error al procesar',
+        error.message || 'No se pudo extraer el texto de la imagen',
+        [
+          { text: 'Reintentar', onPress: () => setCurrentScreen('initial') },
+          { text: 'Cancelar', style: 'cancel' }
+        ]
+      );
+      
+      setCurrentScreen('initial');
     }
-  } catch (err) {
-    console.error("Error al procesar la imagen:", err);
-    Speech.speak("Error al procesar la imagen.", { language: "es-ES" });
-  } finally {
-    setLoading(false);
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  };
+
+  const playAudio = async (textToSpeak?: string) => {
+    const text = textToSpeak || extractedText;
+    
+    if (!text) {
+      Alert.alert('Error', 'No hay texto para reproducir');
+      return;
+    }
+
+    try {
+      setIsPlaying(true);
+      
+      await Speech.speak(text, {
+        language: 'es-ES',
+        pitch: 1.0,
+        rate: 0.85,
+        onDone: () => {
+          console.log('✅ Audio finalizado');
+          setIsPlaying(false);
+        },
+        onError: (error) => {
+          console.error('❌ Error en audio:', error);
+          setIsPlaying(false);
+          Alert.alert('Error', 'No se pudo reproducir el audio');
+        },
+      });
+    } catch (error) {
+      console.error('❌ Error al reproducir:', error);
+      setIsPlaying(false);
+    }
+  };
+
+  const stopAudio = () => {
+    Speech.stop();
+    setIsPlaying(false);
+  };
+
+  const restartAudio = () => {
+    stopAudio();
+    setTimeout(() => playAudio(), 300);
+  };
+
+  const resetToInitial = () => {
+    stopAudio();
+    setPhoto(null);
+    setExtractedText('');
+    setError('');
+    setCurrentScreen('initial');
+  };
+
+  if (!permission) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size="large" color="#fff" />
+        <Text style={styles.loading}>Cargando permisos...</Text>
+      </View>
+    );
   }
-};
 
+  if (!permission.granted) {
+    return (
+      <View style={styles.permissionContainer}>
+        <Text style={styles.permissionText}>
+          Esta aplicación necesita acceso a la cámara para funcionar
+        </Text>
+        <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
+          <Text style={styles.permissionButtonText}>Conceder permiso</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
-
-  return (
-    <View style={styles.container}>
-      <Camera ref={cameraRef} style={styles.camera} />
-      <TouchableOpacity style={styles.button} onPress={takePicture} />
-      {loading && (
-        <View style={styles.loader}>
-          <ActivityIndicator size="large" color="#fff" />
+  if (currentScreen === 'initial') {
+    return (
+      <View style={styles.container}>
+        <View style={styles.gradientBackground}>
+          <TouchableOpacity 
+            onPress={() => setCurrentScreen('camera')} 
+            style={styles.cameraIconContainer}
+            accessible={true}
+            accessibilityLabel="Botón para tomar foto"
+            accessibilityHint="Toca para abrir la cámara y fotografiar texto"
+          >
+            <View style={styles.cameraIconCircle}>
+              <Text style={styles.cameraIcon}>📷</Text>
+            </View>
+          </TouchableOpacity>
+          
+          <Text style={styles.instructionText}>
+            Toca el botón para fotografiar el texto que quieres escuchar
+          </Text>
         </View>
-      )}
-    </View>
-  );
-}
+      </View>
+    );
+  }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "black" },
-  camera: { flex: 1 },
-  button: {
-    position: "absolute",
-    bottom: 40,
-    alignSelf: "center",
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: "rgba(255,255,255,0.2)",
-  },
-  loader: {
-    position: "absolute",
-    top: "45%",
-    alignSelf: "center",
-  },
-});
+  if (currentScreen === 'camera') {
+    return (
+      <View style={styles.container}>
+        <CameraView style={styles.camera} facing="back" ref={cameraRef}>
+          <View style={styles.cameraOverlay}>
+            <View style={styles.frameGuide} />
+            <Text style={styles.cameraInstruction}>
+              Enfoca el texto que quieres leer
+            </Text>
+            <TouchableOpacity 
+              style={styles.captureButton} 
+              onPress={takePicture}
+              accessible={true}
+              accessibilityLabel="Capturar imagen"
+            >
+              <View style={styles.captureButtonInner} />
+            </TouchableOpacity>
+          </View>
+        </CameraView>
+      </View>
+    );
+  }
+
+  if (currentScreen === 'processing') {
+    return (
+      <View style={styles.container}>
+        <View style={styles.gradientBackground}>
+          <View style={styles.processingContainer}>
+            <Text style={styles.processingText}>Procesando imagen...</Text>
+            {photo && (
+              <Image source={{ uri: photo }} style={styles.processingImage} />
+            )}
+            <ActivityIndicator size="large" color="#4A90E2" style={styles.processingSpinner} />
+            <Text style={styles.processingSubtext}>Extrayendo texto...</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  if (currentScreen === 'audio') {
+    return (
+      <View style={styles.container}>
+        <View style={styles.gradientBackground}>
+          <View style={styles.audioContainer}>
+            <TouchableOpacity 
+              style={styles.audioIconContainer}
+              onPress={isPlaying ? stopAudio : () => playAudio()}
+              accessible={true}
+              accessibilityLabel={isPlaying ? "Pausar audio" : "Reproducir audio"}
+            >
+              <View style={styles.audioIconCircle}>
+                <Text style={styles.audioIcon}>{isPlaying ? '⏸' : '▶️'}</Text>
+              </View>
+            </TouchableOpacity>
+
+            <Text style={styles.audioStatus}>
+              {isPlaying ? 'Reproduciendo...' : 'Toca para escuchar'}
+            </Text>
+
+            {isPlaying && (
+              <View style={styles.waveformContainer}>
+                <Text style={styles.waveform}>| | | | | | | | |</Text>
+              </View>
+            )}
+
+            <View style={styles.controlsContainer}>
+              <TouchableOpacity 
+                style={styles.controlButton}
+                onPress={restartAudio}
+                accessible={true}
+                accessibilityLabel="Reiniciar audio"
+              >
+                <Text style={styles.controlIcon}>🔄</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity 
+                style={styles.controlButton}
+                onPress={resetToInitial}
+                accessible={true}
+                accessibilityLabel="Tomar otra foto"
+              >
+                <Text style={styles.controlIcon}>📷</Text>
+              </TouchableOpacity>
+            </View>
+
+            {extractedText && (
+              <View style={styles.textPreviewContainer}>
+                <Text style={styles.textPreviewLabel}>Texto detectado:</Text>
+                <Text style={styles.textPreview} numberOfLines={4}>
+                  {extractedText}
+                </Text>
+              </View>
+            )}
+          </View>
+        </View>
+      </View>
+    );
+  }
+
+  return null;
+}
