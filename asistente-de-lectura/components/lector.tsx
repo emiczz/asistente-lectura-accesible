@@ -1,6 +1,6 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Speech from 'expo-speech';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { 
   ActivityIndicator, 
   Alert, 
@@ -10,12 +10,37 @@ import {
   View,
   Vibration 
 } from 'react-native';
+import { LightSensor } from 'expo-sensors';
 import styles from './lectorStyles';
 
 // 🔧 CONFIGURACIÓN DEL BACKEND
 const BACKEND_URL = 'https://asistente-backend-qfhg.onrender.com';
 
 type Screen = 'initial' | 'camera' | 'processing' | 'audio';
+
+// 📋 Pasos de guía para usuario ciego
+const GUIDANCE_STEPS = [
+  {
+    message: "Coloca el texto que quieres leer sobre una mesa o superficie plana",
+    duration: 4000
+  },
+  {
+    message: "Sostén el celular con la cámara apuntando hacia abajo, sobre el texto",
+    duration: 4000
+  },
+  {
+    message: "Mantén el celular a la distancia de tu mano extendida",
+    duration: 3500
+  },
+  {
+    message: "Detectando iluminación",
+    duration: 2000
+  },
+  {
+    message: "Todo listo. Toca la pantalla dos veces para capturar la foto",
+    duration: 3000
+  }
+];
 
 export default function Lector() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -26,25 +51,189 @@ export default function Lector() {
   const [error, setError] = useState<string>('');
   const cameraRef = useRef<CameraView>(null);
 
+  // 🔦 Estados para flash y luz
+  const [flashMode, setFlashMode] = useState<'off' | 'on'>('off');
+  const [lightLevel, setLightLevel] = useState<number>(0);
+
+  // 📋 Estados para guía paso a paso
+  const [guidanceStep, setGuidanceStep] = useState<number>(0);
+  const [isGuidanceActive, setIsGuidanceActive] = useState<boolean>(false);
+
+  // 👆 Estados para doble toque
+  const [tapCount, setTapCount] = useState<number>(0);
+  const [tapTimeout, setTapTimeout] = useState<NodeJS.Timeout | null>(null);
+
+  // 🔦 Detección automática de luz y activación de flash
+  useEffect(() => {
+    let subscription: any;
+
+    if (currentScreen === 'camera') {
+      // Intentar suscribirse al sensor de luz
+      LightSensor.isAvailableAsync().then((available) => {
+        if (available) {
+          subscription = LightSensor.addListener(({ illuminance }) => {
+            setLightLevel(illuminance);
+            
+            // Si hay poca luz (menos de 100 lux), activar flash
+            if (illuminance < 100 && flashMode === 'off') {
+              setFlashMode('on');
+              Speech.speak(
+                "Luz baja detectada. Activando flash automáticamente",
+                { language: "es-ES", rate: 1.0 }
+              );
+              Vibration.vibrate(200);
+            } 
+            // Si hay buena luz y flash está encendido, apagarlo
+            else if (illuminance >= 150 && flashMode === 'on') {
+              setFlashMode('off');
+              Speech.speak(
+                "Buena iluminación detectada",
+                { language: "es-ES", rate: 1.0 }
+              );
+            }
+          });
+          
+          LightSensor.setUpdateInterval(1000); // Actualizar cada segundo
+        } else {
+          console.log('⚠️ Sensor de luz no disponible');
+        }
+      });
+    }
+
+    return () => {
+      if (subscription) {
+        subscription.remove();
+      }
+    };
+  }, [currentScreen, flashMode]);
+
+  // 📋 Guía paso a paso cuando abre la cámara
+  useEffect(() => {
+    if (currentScreen === 'camera' && !isGuidanceActive) {
+      setIsGuidanceActive(true);
+      setGuidanceStep(0);
+      startStepByStepGuidance();
+    }
+  }, [currentScreen]);
+
+  const startStepByStepGuidance = () => {
+    let currentStep = 0;
+
+    const speakStep = () => {
+      if (currentStep >= GUIDANCE_STEPS.length) {
+        setGuidanceStep(GUIDANCE_STEPS.length);
+        Vibration.vibrate([0, 100, 100, 100]); // Triple vibración = listo
+        return;
+      }
+
+      const step = GUIDANCE_STEPS[currentStep];
+      setGuidanceStep(currentStep);
+
+      Speech.speak(step.message, {
+        language: "es-ES",
+        rate: 0.9,
+        onDone: () => {
+          currentStep++;
+          setTimeout(() => {
+            speakStep();
+          }, 800);
+        }
+      });
+
+      Vibration.vibrate(100);
+    };
+
+    speakStep();
+  };
+
+  // 🔄 Recordatorios periódicos mientras espera captura
+  useEffect(() => {
+    let reminderInterval: NodeJS.Timeout;
+
+    if (currentScreen === 'camera' && guidanceStep >= GUIDANCE_STEPS.length) {
+      reminderInterval = setInterval(() => {
+        const reminders = [
+          "Mantén el celular quieto",
+          "Recuerda tocar dos veces para capturar"
+        ];
+        
+        const randomReminder = reminders[Math.floor(Math.random() * reminders.length)];
+        Speech.speak(randomReminder, { language: "es-ES", rate: 0.95 });
+      }, 15000); // Cada 15 segundos
+    }
+
+    return () => {
+      if (reminderInterval) {
+        clearInterval(reminderInterval);
+      }
+    };
+  }, [currentScreen, guidanceStep]);
+
+  // 👆 Manejo de doble toque
+  const handleDoubleTap = () => {
+    // No permitir toques hasta que termine la guía
+    if (guidanceStep < GUIDANCE_STEPS.length) {
+      Speech.speak("Espera a que termine la guía", { language: "es-ES", rate: 1.0 });
+      return;
+    }
+
+    const newTapCount = tapCount + 1;
+    setTapCount(newTapCount);
+
+    Vibration.vibrate(50);
+
+    if (newTapCount === 1) {
+      // Primer toque
+      Speech.speak("Toca de nuevo para confirmar y capturar", { 
+        language: "es-ES", 
+        rate: 1.1 
+      });
+
+      // Resetear después de 2 segundos si no toca de nuevo
+      const timeout = setTimeout(() => {
+        setTapCount(0);
+        Speech.speak("Captura cancelada", { language: "es-ES", rate: 1.0 });
+        Vibration.vibrate(300);
+      }, 2000);
+
+      setTapTimeout(timeout);
+    } 
+    else if (newTapCount === 2) {
+      // Segundo toque - CAPTURAR
+      if (tapTimeout) clearTimeout(tapTimeout);
+      setTapCount(0);
+
+      Speech.speak("Capturando foto", { language: "es-ES", rate: 1.0 });
+      Vibration.vibrate([0, 100, 50, 100]); // Doble vibración
+
+      takePicture();
+    }
+  };
+
   const takePicture = async () => {
     if (!cameraRef.current) return;
 
     try {
       const picture = await cameraRef.current.takePictureAsync({
-        quality: 0.3,
+        quality: 0.6,
         base64: false,
       });
       
       console.log('📸 Foto tomada:', picture.uri);
-      Vibration.vibrate(100);
+      Vibration.vibrate(200);
       
       setPhoto(picture.uri);
       setCurrentScreen('processing');
+      
+      // Detener guías
+      Speech.stop();
+      setIsGuidanceActive(false);
+      
       await processImageOCR(picture.uri);
       
     } catch (error) {
       console.error('❌ Error al tomar foto:', error);
-      Alert.alert('Error', 'No se pudo tomar la foto');
+      Speech.speak('Error al tomar la foto. Intenta de nuevo', { language: "es-ES" });
       setCurrentScreen('initial');
     }
   };
@@ -52,6 +241,11 @@ export default function Lector() {
   const processImageOCR = async (imageUri: string) => {
     try {
       console.log('🔍 Procesando OCR...');
+      
+      Speech.speak("Procesando imagen. Esto puede tardar unos segundos", { 
+        language: "es-ES",
+        rate: 0.95 
+      });
       
       const formData = new FormData();
       const filename = imageUri.split('/').pop() || 'photo.jpg';
@@ -74,27 +268,28 @@ export default function Lector() {
         },
       });
 
-      console.log('📥 Respuesta recibida:', response.status, response.statusText);
+      console.log('📥 Respuesta recibida:', response.status);
 
       const contentType = response.headers.get('content-type');
-      console.log('📋 Content-Type:', contentType);
       
       if (!contentType || !contentType.includes('application/json')) {
         const text = await response.text();
         console.error('❌ Respuesta no es JSON:', text.substring(0, 200));
-        throw new Error('El servidor no devolvió JSON válido. Puede estar hibernado o hay un error.');
+        throw new Error('El servidor está hibernado o hay un error. Intenta de nuevo en 30 segundos.');
       }
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Error en el servidor');
+        const errorMsg = data.error || 'Error en el servidor';
+        const suggestion = data.suggestion || '';
+        throw new Error(errorMsg + (suggestion ? '. ' + suggestion : ''));
       }
 
       const text = data.text || '';
       
       if (!text || text.trim().length === 0) {
-        throw new Error('No se detectó texto en la imagen. Intenta con mejor iluminación.');
+        throw new Error('No se detectó texto en la imagen. Intenta acercarte más al texto o con mejor iluminación.');
       }
 
       console.log('✅ Texto extraído:', text.substring(0, 100) + '...');
@@ -103,22 +298,27 @@ export default function Lector() {
       setError('');
       setCurrentScreen('audio');
       
-      setTimeout(() => playAudio(text), 500);
+      Speech.speak("Texto detectado correctamente. Reproduciendo", { 
+        language: "es-ES",
+        rate: 1.0 
+      });
+      
+      setTimeout(() => playAudio(text), 1500);
       
     } catch (error: any) {
       console.error('❌ Error en OCR:', error);
       setError(error.message || 'Error al procesar la imagen');
       
-      Alert.alert(
-        'Error al procesar',
-        error.message || 'No se pudo extraer el texto de la imagen',
-        [
-          { text: 'Reintentar', onPress: () => setCurrentScreen('initial') },
-          { text: 'Cancelar', style: 'cancel' }
-        ]
+      Speech.speak(
+        error.message || 'No se pudo procesar la imagen. Intenta de nuevo',
+        { language: "es-ES", rate: 0.9 }
       );
       
-      setCurrentScreen('initial');
+      Vibration.vibrate([0, 300, 200, 300]);
+      
+      setTimeout(() => {
+        setCurrentScreen('initial');
+      }, 3000);
     }
   };
 
@@ -126,7 +326,7 @@ export default function Lector() {
     const text = textToSpeak || extractedText;
     
     if (!text) {
-      Alert.alert('Error', 'No hay texto para reproducir');
+      Speech.speak('No hay texto para reproducir', { language: "es-ES" });
       return;
     }
 
@@ -140,11 +340,15 @@ export default function Lector() {
         onDone: () => {
           console.log('✅ Audio finalizado');
           setIsPlaying(false);
+          Speech.speak("Audio finalizado. Toca para reiniciar o tomar otra foto", { 
+            language: "es-ES",
+            rate: 0.9 
+          });
         },
         onError: (error) => {
           console.error('❌ Error en audio:', error);
           setIsPlaying(false);
-          Alert.alert('Error', 'No se pudo reproducir el audio');
+          Speech.speak('Error al reproducir el audio', { language: "es-ES" });
         },
       });
     } catch (error) {
@@ -156,11 +360,13 @@ export default function Lector() {
   const stopAudio = () => {
     Speech.stop();
     setIsPlaying(false);
+    Vibration.vibrate(100);
   };
 
   const restartAudio = () => {
     stopAudio();
-    setTimeout(() => playAudio(), 300);
+    Speech.speak("Reiniciando audio", { language: "es-ES", rate: 1.0 });
+    setTimeout(() => playAudio(), 500);
   };
 
   const resetToInitial = () => {
@@ -168,9 +374,16 @@ export default function Lector() {
     setPhoto(null);
     setExtractedText('');
     setError('');
+    setGuidanceStep(0);
+    setIsGuidanceActive(false);
+    setTapCount(0);
     setCurrentScreen('initial');
+    
+    Speech.speak("Volviendo al inicio", { language: "es-ES", rate: 1.0 });
+    Vibration.vibrate(150);
   };
 
+  // Pantallas sin cambios (loading y permisos)
   if (!permission) {
     return (
       <View style={styles.loadingContainer}>
@@ -181,6 +394,11 @@ export default function Lector() {
   }
 
   if (!permission.granted) {
+    Speech.speak(
+      "Esta aplicación necesita acceso a la cámara para funcionar. Por favor concede el permiso.",
+      { language: "es-ES", rate: 0.9 }
+    );
+    
     return (
       <View style={styles.permissionContainer}>
         <Text style={styles.permissionText}>
@@ -198,7 +416,14 @@ export default function Lector() {
       <View style={styles.container}>
         <View style={styles.gradientBackground}>
           <TouchableOpacity 
-            onPress={() => setCurrentScreen('camera')} 
+            onPress={() => {
+              setCurrentScreen('camera');
+              Speech.speak(
+                "Abriendo cámara. Escucha las instrucciones",
+                { language: "es-ES", rate: 1.0 }
+              );
+              Vibration.vibrate(100);
+            }}
             style={styles.cameraIconContainer}
             accessible={true}
             accessibilityLabel="Botón para tomar foto"
@@ -220,21 +445,51 @@ export default function Lector() {
   if (currentScreen === 'camera') {
     return (
       <View style={styles.container}>
-        <CameraView style={styles.camera} facing="back" ref={cameraRef}>
-          <View style={styles.cameraOverlay}>
-            <View style={styles.frameGuide} />
-            <Text style={styles.cameraInstruction}>
-              Enfoca el texto que quieres leer
-            </Text>
-            <TouchableOpacity 
-              style={styles.captureButton} 
-              onPress={takePicture}
-              accessible={true}
-              accessibilityLabel="Capturar imagen"
-            >
-              <View style={styles.captureButtonInner} />
-            </TouchableOpacity>
-          </View>
+        <CameraView 
+          style={styles.camera} 
+          facing="back" 
+          ref={cameraRef}
+          flash={flashMode}
+        >
+          {/* Toda la pantalla es clickeable - Doble toque */}
+          <TouchableOpacity 
+            style={styles.fullScreenTouchable}
+            onPress={handleDoubleTap}
+            activeOpacity={0.8}
+            accessible={true}
+            accessibilityLabel="Toca dos veces para capturar foto"
+            accessibilityHint="Primer toque para preparar, segundo toque para confirmar"
+          >
+            <View style={styles.cameraOverlay}>
+              {/* Indicador visual de toques */}
+              <View style={styles.tapIndicator}>
+                <Text style={styles.tapIndicatorText}>
+                  {tapCount === 0 
+                    ? "TOCA 2 VECES PARA CAPTURAR" 
+                    : "TOCA UNA VEZ MÁS"}
+                </Text>
+                {tapCount > 0 && (
+                  <View style={styles.tapCountDot} />
+                )}
+              </View>
+
+              {/* Indicador de paso de guía */}
+              {guidanceStep < GUIDANCE_STEPS.length && (
+                <View style={styles.guidanceIndicator}>
+                  <Text style={styles.guidanceText}>
+                    Paso {guidanceStep + 1} de {GUIDANCE_STEPS.length}
+                  </Text>
+                </View>
+              )}
+
+              {/* Indicador de flash */}
+              {flashMode === 'on' && (
+                <View style={styles.flashIndicator}>
+                  <Text style={styles.flashText}>🔦 FLASH ACTIVO</Text>
+                </View>
+              )}
+            </View>
+          </TouchableOpacity>
         </CameraView>
       </View>
     );
@@ -318,4 +573,4 @@ export default function Lector() {
   }
 
   return null;
-}
+};

@@ -157,9 +157,9 @@ export default StyleSheet.create({
     marginBottom: 20,
   },
   audioIconCircle: {
-    width: 180,
-    height: 180,
-    borderRadius: 90,
+    width: 280,
+    height: 280,
+    borderRadius: 150,
     backgroundColor: 'white',
     justifyContent: 'center',
     alignItems: 'center',
@@ -170,12 +170,12 @@ export default StyleSheet.create({
     elevation: 10,
   },
   audioIcon: {
-    fontSize: 80,
+    fontSize: 100,
   },
   audioStatus: {
     fontSize: 20,
     fontWeight: '600',
-    color: '#333',
+    color: '#fefefeff',
     marginBottom: 20,
   },
   waveformContainer: {
@@ -277,4 +277,63 @@ export default StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
   },
+  // Agregar al final de tus estilos existentes:
+
+fullScreenTouchable: {
+  flex: 1,
+  width: '100%',
+  height: '100%',
+},
+tapIndicator: {
+  position: 'absolute',
+  top: 80,
+  alignSelf: 'center',
+  backgroundColor: 'rgba(0, 0, 0, 0.85)',
+  paddingHorizontal: 30,
+  paddingVertical: 20,
+  borderRadius: 15,
+  alignItems: 'center',
+},
+tapIndicatorText: {
+  color: '#FFFFFF',
+  fontSize: 20,
+  fontWeight: 'bold',
+  textAlign: 'center',
+},
+tapCountDot: {
+  width: 12,
+  height: 12,
+  borderRadius: 6,
+  backgroundColor: '#4CAF50',
+  marginTop: 10,
+},
+guidanceIndicator: {
+  position: 'absolute',
+  bottom: 120,
+  alignSelf: 'center',
+  backgroundColor: 'rgba(76, 175, 80, 0.9)',
+  paddingHorizontal: 25,
+  paddingVertical: 12,
+  borderRadius: 20,
+},
+guidanceText: {
+  color: '#FFFFFF',
+  fontSize: 16,
+  fontWeight: '600',
+},
+flashIndicator: {
+  position: 'absolute',
+  top: 20,
+  right: 20,
+  backgroundColor: 'rgba(255, 193, 7, 0.9)',
+  paddingHorizontal: 15,
+  paddingVertical: 8,
+  borderRadius: 20,
+},
+flashText: {
+  color: '#000',
+  fontSize: 14,
+  fontWeight: 'bold',
+},
 });
+
