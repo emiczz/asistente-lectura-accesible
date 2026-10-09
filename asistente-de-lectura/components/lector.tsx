@@ -41,7 +41,7 @@ const GUIDANCE_STEPS = [
     duration: 3000
   }
 ];
-
+const DEV_SKIP_GUIDE = true;
 export default function Lector() {
   const [permission, requestPermission] = useCameraPermissions();
   const [currentScreen, setCurrentScreen] = useState<Screen>('initial');
@@ -107,14 +107,21 @@ export default function Lector() {
     };
   }, [currentScreen, flashMode]);
 
-  // 📋 Guía paso a paso cuando abre la cámara
-  useEffect(() => {
-    if (currentScreen === 'camera' && !isGuidanceActive) {
-      setIsGuidanceActive(true);
-      setGuidanceStep(0);
-      startStepByStepGuidance();
-    }
-  }, [currentScreen]);
+// 📋 Guía paso a paso cuando abre la cámara
+useEffect(() => {
+  if (currentScreen !== 'camera') return;
+
+  if (DEV_SKIP_GUIDE) {
+    setGuidanceStep(GUIDANCE_STEPS.length);
+    return;
+  }
+
+  if (!isGuidanceActive) {
+    setIsGuidanceActive(true);
+    setGuidanceStep(0);
+    startStepByStepGuidance();
+  }
+}, [currentScreen, isGuidanceActive]);
 
   const startStepByStepGuidance = () => {
     let currentStep = 0;
@@ -249,14 +256,12 @@ export default function Lector() {
       
       const formData = new FormData();
       const filename = imageUri.split('/').pop() || 'photo.jpg';
-      const match = /\.(\w+)$/.exec(filename);
-      const type = match ? `image/${match[1]}` : 'image/jpeg';
 
-      formData.append('file', {
-        uri: imageUri,
-        name: filename,
-        type: type,
-      } as any);
+      // Leer el archivo real de la foto y convertirlo en un "paquete" válido
+      const fileResponse = await fetch(imageUri);
+      const fileBlob = await fileResponse.blob();
+
+      formData.append('file', fileBlob, filename);
 
       console.log('📤 Enviando imagen al backend...');
 
