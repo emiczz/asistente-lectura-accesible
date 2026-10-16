@@ -1,0 +1,145 @@
+﻿✔ U-01 texto vacío (1.0511ms)
+✔ U-02 solo espacios (0.118ms)
+✔ U-03 frase normal (0.4636ms)
+✔ U-04 texto fragmentado (0.15ms)
+✖ U-05 palabras cortas comunes (Los niños son más altos) (0.7303ms)
+✖ U-06 otra frase con palabras cortas (Mis dos hijos van al mar) (0.1997ms)
+✔ U-07 frase corta con palabras de la lista (0.1203ms)
+✔ U-08 une palabra cortada con guion al final del renglón (0.1145ms)
+✔ U-09 reduce los saltos de línea de más (0.1404ms)
+✔ U-10 reduce los espacios dobles (0.1906ms)
+✔ U-11 solo números (0.1312ms)
+✔ U-12 conserva acentos y ñ (0.1388ms)
+✔ U-13 sin líneas (0.2676ms)
+✔ U-14 una sola línea (0.2472ms)
+✔ U-15 ordena las líneas de arriba hacia abajo (0.176ms)
+✖ U-16 descarta una patente aislada en la esquina lejana (0.2251ms)
+✖ U-17 descarta texto ajeno a media distancia (decisión de diseño) (0.2247ms)
+✔ U-18 con dos grupos lejanos se queda con el de más caracteres (0.1612ms)
+✔ U-19 junta las líneas de varias páginas (0.1065ms)
+✔ U-20a línea con la lista de palabras vacía no rompe (0.2158ms)
+✖ U-20b línea sin la propiedad Words no rompe (0.1948ms)
+✔ U-21 el resultado no depende de la resolución de la imagen (0.1731ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 17
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 244.2848
+
+✖ failing tests:
+
+test at pruebas\unitarias.test.js:32:1
+✖ U-05 palabras cortas comunes (Los niños son más altos) (0.7303ms)
+  AssertionError [ERR_ASSERTION]: Rechazó una frase legible como fragmentada
+  
+  false !== true
+  
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\unitarias.test.js:34:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at pruebas\unitarias.test.js:37:1
+✖ U-06 otra frase con palabras cortas (Mis dos hijos van al mar) (0.1997ms)
+  AssertionError [ERR_ASSERTION]: Rechazó una frase legible como fragmentada
+  
+  false !== true
+  
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\unitarias.test.js:39:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at pruebas\unitarias.test.js:101:1
+✖ U-16 descarta una patente aislada en la esquina lejana (0.2251ms)
+  AssertionError [ERR_ASSERTION]: Debía descartar la patente aislada
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\unitarias.test.js:103:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at pruebas\unitarias.test.js:107:1
+✖ U-17 descarta texto ajeno a media distancia (decisión de diseño) (0.2247ms)
+  AssertionError [ERR_ASSERTION]: No descartó el texto ajeno a media foto
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\unitarias.test.js:109:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at pruebas\unitarias.test.js:144:1
+✖ U-20b línea sin la propiedad Words no rompe (0.1948ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception.
+  Actual message: "Cannot read properties of undefined (reading 'map')"
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\unitarias.test.js:145:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: TypeError: Cannot read properties of undefined (reading 'map')
+        at C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\index.js:43:30
+        at Array.map (<anonymous>)
+        at clusterAndFilterText (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\index.js:42:30)
+        at C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\unitarias.test.js:146:5
+        at getActual (node:assert:611:5)
+        at ok.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\unitarias.test.js:145:10)
+        at Test.runInAsyncScope (node:async_hooks:228:14)
+        at Test.run (node:internal/test_runner/test:1118:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:787:18),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }

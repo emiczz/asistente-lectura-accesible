@@ -345,13 +345,10 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor corriendo en puerto ${PORT}`);
-  console.log(`📍 URL local: http://localhost:${PORT}`);
-  console.log(`🔧 Features:`);
-  console.log(`   • OCR Engine 2`);
-  console.log(`   • Smart image optimization (<1MB)`);
-  console.log(`   • Segmentación por cercanía`);
-  console.log(`   • Auto-trim borders`);
-  console.log(`   • Text fragmentation detection`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Servidor corriendo en puerto ${PORT}`);
+  });
+}
+
+module.exports = { clusterAndFilterText, validateAndCleanText };
