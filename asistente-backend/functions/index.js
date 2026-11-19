@@ -316,6 +316,7 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
     partes.push(`total;dur=${Date.now() - marcas.inicio}`);
     partes.push(`ram;desc="${Math.round(process.memoryUsage().rss / 1048576)} MB"`);
     res.setHeader("Server-Timing", partes.join(", "));
+    console.log("", partes.join(" | "));
     return jsonOriginal(cuerpo);
   };
 
@@ -324,8 +325,8 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
       return res.status(400).json({ error: "No se envió ningún archivo" });
     }
 
-    console.log("📸 Archivo recibido:", req.file.originalname, req.file.size, "bytes");
-    console.log("🔧 Procesando imagen (optimizado para tamaño)...");
+    console.log("Archivo recibido:", req.file.originalname, req.file.size, "bytes");
+    console.log("Procesando imagen (optimizado para tamaño)...");
     const { buffer: processedBuffer, finalSizeKB } = await comprimirImagen(req.file.buffer);
     
     // 📐 Obtenemos el tamaño real de la imagen final (lo necesitamos
@@ -339,15 +340,15 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
     form.append("file", processedBuffer, "image.jpg");
     form.append("language", "spa");
     form.append("OCREngine", "2");
-    form.append("isOverlayRequired", "true"); // 🧩 Ahora SÍ pedimos posiciones
+    form.append("isOverlayRequired", "true"); // Ahora SÍ pedimos posiciones
     form.append("detectOrientation", "true");
     form.append("scale", "true");
     // Nota: se quitó "isTable" porque forzaba una lectura en formato
     // tabla que fragmentaba mal el texto corrido (carteles, hojas).
 
-    const apiKey = process.env.OCR_SPACE_API_KEY || "K87899142388957";
+    const apiKey = process.env.OCR_SPACE_API_KEY;   
 
-    console.log("📤 Enviando a OCR Space con Engine 2...");
+    console.log("Enviando a OCR Space con Engine 2...");
 
     const resp = await axios.post("https://api.ocr.space/parse/image", form, {
       headers: {
@@ -370,17 +371,17 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
     }
 
     if (data.IsErroredOnProcessing) {
-      console.error("⚠️ OCR error:", data.ErrorMessage);
+      console.error("OCR error:", data.ErrorMessage);
       return res.status(500).json({ error: data.ErrorMessage });
     }
 
-    // 🧩 SEGMENTACIÓN: agrupamos por cercanía y descartamos lo aislado
+    //  SEGMENTACIÓN: agrupamos por cercanía y descartamos lo aislado
     const segmentation = clusterAndFilterText(data, imageWidth, imageHeight);
 
         // Foto cortada: si la mayoría de los renglones del bloque principal llegan hasta el borde
     // de la foto, parte del texto quedó afuera del encuadre. Se rechaza para que se saque otra.
     if (segmentation.mainLines > 0 && segmentation.edgeLines / segmentation.mainLines >= RATIO_CORTADA) {
-      console.warn(`⚠️ Foto cortada: ${segmentation.edgeLines} de ${segmentation.mainLines} renglones tocan el borde`);
+      console.warn(`Foto cortada: ${segmentation.edgeLines} de ${segmentation.mainLines} renglones tocan el borde`);
       return res.status(400).json({
         error: "La foto parece estar cortada",
         suggestion: "Aleja un poco el celular para que toda la hoja quede dentro de la foto y vuelve a sacarla",
@@ -392,15 +393,15 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
     // Si por algún motivo no vino info de posiciones (overlay vacío),
     // usamos el texto plano de siempre como respaldo
     if (!rawText) {
-      console.warn("⚠️ Sin datos de posición, usando texto plano como respaldo");
+      console.warn("Sin datos de posición, usando texto plano como respaldo");
       rawText = data.ParsedResults?.map((r) => r.ParsedText).join("\n") || "";
     } else if (segmentation.filtered) {
       console.log(
-        `🧩 Segmentación: se descartaron ${segmentation.discardedLines} línea(s) aislada(s) de ${segmentation.totalGroups} grupo(s) detectado(s)`
+        ` Segmentación: se descartaron ${segmentation.discardedLines} línea(s) aislada(s) de ${segmentation.totalGroups} grupo(s) detectado(s)`
       );
     }
 
-    console.log("📝 Texto crudo recibido:", rawText.length, "caracteres");
+    console.log("Texto crudo recibido:", rawText.length, "caracteres");
 
     const validation = validateAndCleanText(rawText);
 
