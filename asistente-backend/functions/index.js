@@ -417,6 +417,9 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
     }
 
     console.log(" Texto válido y limpio:", validation.stats);
+    if (process.env.DUMP_TEXT) {
+    console.log("FOTO_TEXTO " + JSON.stringify({ archivo: req.file.originalname, bytes: req.file.size, texto: validation.text }));
+    }
     console.log(" Preview:", validation.text.slice(0, 150) + "...");
 
     return res.json({
