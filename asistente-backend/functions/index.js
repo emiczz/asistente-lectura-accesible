@@ -305,122 +305,261 @@ app.get("/", (req, res) => {
     ],
   });
 });
+async function ejecutarOCR(buffer, imageWidth, imageHeight) {
+  const form = new FormData();
 
-app.post("/ocr-upload", upload.single("file"), async (req, res) => {
-  const marcas = { inicio: Date.now() };
-  const jsonOriginal = res.json.bind(res);
-  res.json = (cuerpo) => {
-    const partes = [];
-    if (marcas.compresion) partes.push(`compresion;dur=${marcas.compresion - marcas.inicio}`);
-    if (marcas.ocr) partes.push(`ocr;dur=${marcas.ocr - marcas.compresion}`);
-    partes.push(`total;dur=${Date.now() - marcas.inicio}`);
-    partes.push(`ram;desc="${Math.round(process.memoryUsage().rss / 1048576)} MB"`);
-    res.setHeader("Server-Timing", partes.join(", "));
-    console.log("", partes.join(" | "));
-    return jsonOriginal(cuerpo);
-  };
+  form.append("file", buffer, "image.jpg");
+  form.append("language", "spa");
+  form.append("OCREngine", "2");
+  form.append("isOverlayRequired", "true");
+  form.append("detectOrientation", "true");
+  form.append("scale", "true");
 
-  try {
-    if (!req.file) {
-      return res.status(400).json({ error: "No se envió ningún archivo" });
-    }
+  const apiKey = process.env.OCR_SPACE_API_KEY;
 
-    console.log("Archivo recibido:", req.file.originalname, req.file.size, "bytes");
-    console.log("Procesando imagen (optimizado para tamaño)...");
-    const { buffer: processedBuffer, finalSizeKB } = await comprimirImagen(req.file.buffer);
-    
-    // 📐 Obtenemos el tamaño real de la imagen final (lo necesitamos
-    // para calcular distancias relativas en la segmentación)
-    const metadata = await sharp(processedBuffer).metadata();
-    const imageWidth = metadata.width;
-    const imageHeight = metadata.height;
-    marcas.compresion = Date.now();
-
-    const form = new FormData();
-    form.append("file", processedBuffer, "image.jpg");
-    form.append("language", "spa");
-    form.append("OCREngine", "2");
-    form.append("isOverlayRequired", "true"); // Ahora SÍ pedimos posiciones
-    form.append("detectOrientation", "true");
-    form.append("scale", "true");
-    // Nota: se quitó "isTable" porque forzaba una lectura en formato
-    // tabla que fragmentaba mal el texto corrido (carteles, hojas).
-
-    const apiKey = process.env.OCR_SPACE_API_KEY;   
-
-    console.log("Enviando a OCR Space con Engine 2...");
-
-    const resp = await axios.post("https://api.ocr.space/parse/image", form, {
+  const resp = await axios.post(
+    "https://api.ocr.space/parse/image",
+    form,
+    {
       headers: {
         apikey: apiKey,
         ...form.getHeaders(),
       },
       maxBodyLength: Infinity,
       timeout: 30000,
-    });
-    marcas.ocr = Date.now();
+    }
+  );
 
-    const data = resp.data;
-    marcas.ocr = Date.now();
-    console.log("RAM:", Math.round(process.memoryUsage().rss / 1048576), "MB");
+  const data = resp.data;
 
-    if (process.env.DUMP_OCR) {
-      const fs = require("fs");
-        fs.mkdirSync("debug-ocr", { recursive: true });
-        fs.writeFileSync("debug-ocr/" + req.file.originalname.replace(/\.[^.]+$/, "") + ".json", JSON.stringify({ data, imageWidth, imageHeight }));
+  if (data.IsErroredOnProcessing) {
+    throw new Error(
+      Array.isArray(data.ErrorMessage)
+        ? data.ErrorMessage.join(", ")
+        : data.ErrorMessage || "Error de OCR.Space"
+    );
+  }
+
+  const segmentation = clusterAndFilterText(
+    data,
+    imageWidth,
+    imageHeight
+  );
+
+  // Si la foto está cortada, girarla no va a recuperar
+  // las partes de la hoja que quedaron fuera del encuadre.
+  if (
+    segmentation.mainLines > 0 &&
+    segmentation.edgeLines / segmentation.mainLines >= RATIO_CORTADA
+  ) {
+    return {
+      valid: false,
+      fotoCortada: true,
+      error: "La foto parece estar cortada",
+      suggestion:
+        "Alejá un poco el celular para que toda la hoja quede dentro de la foto y volvé a sacarla",
+      segmentation,
+      data,
+    };
+  }
+
+  let rawText = segmentation.text;
+
+  // Respaldo si OCR.Space no devuelve posiciones.
+  if (!rawText) {
+    rawText =
+      data.ParsedResults?.map((r) => r.ParsedText).join("\n") || "";
+  } else if (segmentation.filtered) {
+    console.log(
+      `Segmentación: se descartaron ${segmentation.discardedLines} línea(s) aislada(s) de ${segmentation.totalGroups} grupo(s)`
+    );
+  }
+
+  const validation = validateAndCleanText(rawText);
+
+  if (!validation.valid) {
+    return {
+      valid: false,
+      error: validation.reason,
+      suggestion: validation.suggestion,
+      debug: validation.debug,
+      segmentation,
+      data,
+    };
+  }
+
+  return {
+    valid: true,
+    validation,
+    segmentation,
+    data,
+  };
+}
+
+
+app.post("/ocr-upload", upload.single("file"), async (req, res) => {
+  const marcas = { inicio: Date.now() };
+
+  const jsonOriginal = res.json.bind(res);
+
+  res.json = (cuerpo) => {
+    const partes = [];
+
+    if (marcas.compresion) {
+      partes.push(`compresion;dur=${marcas.compresion - marcas.inicio}`);
     }
 
-    if (data.IsErroredOnProcessing) {
-      console.error("OCR error:", data.ErrorMessage);
-      return res.status(500).json({ error: data.ErrorMessage });
+    if (marcas.ocr) {
+      partes.push(`ocr;dur=${marcas.ocr - marcas.compresion}`);
     }
 
-    //  SEGMENTACIÓN: agrupamos por cercanía y descartamos lo aislado
-    const segmentation = clusterAndFilterText(data, imageWidth, imageHeight);
+    partes.push(`total;dur=${Date.now() - marcas.inicio}`);
+    partes.push(
+      `ram;desc="${Math.round(process.memoryUsage().rss / 1048576)} MB"`
+    );
 
-        // Foto cortada: si la mayoría de los renglones del bloque principal llegan hasta el borde
-    // de la foto, parte del texto quedó afuera del encuadre. Se rechaza para que se saque otra.
-    if (segmentation.mainLines > 0 && segmentation.edgeLines / segmentation.mainLines >= RATIO_CORTADA) {
-      console.warn(`Foto cortada: ${segmentation.edgeLines} de ${segmentation.mainLines} renglones tocan el borde`);
+    res.setHeader("Server-Timing", partes.join(", "));
+    console.log("", partes.join(" | "));
+
+    return jsonOriginal(cuerpo);
+  };
+
+  try {
+    if (!req.file) {
       return res.status(400).json({
-        error: "La foto parece estar cortada",
-        suggestion: "Aleja un poco el celular para que toda la hoja quede dentro de la foto y vuelve a sacarla",
+        error: "No se envió ningún archivo",
       });
     }
 
-    let rawText = segmentation.text;
+    console.log(
+      "Archivo recibido:",
+      req.file.originalname,
+      req.file.size,
+      "bytes"
+    );
 
-    // Si por algún motivo no vino info de posiciones (overlay vacío),
-    // usamos el texto plano de siempre como respaldo
-    if (!rawText) {
-      console.warn("Sin datos de posición, usando texto plano como respaldo");
-      rawText = data.ParsedResults?.map((r) => r.ParsedText).join("\n") || "";
-    } else if (segmentation.filtered) {
+    console.log("Procesando imagen (optimizado para tamaño)...");
+
+    const {
+      buffer: processedBuffer,
+      finalSizeKB,
+    } = await comprimirImagen(req.file.buffer);
+
+    const metadata = await sharp(processedBuffer).metadata();
+    const imageWidth = metadata.width;
+    const imageHeight = metadata.height;
+
+    marcas.compresion = Date.now();
+
+    console.log("Enviando primera imagen a OCR Space...");
+
+    // PRIMER INTENTO: imagen original procesada.
+    let resultado = await ejecutarOCR(
+      processedBuffer,
+      imageWidth,
+      imageHeight
+    );
+
+    let orientationRetried = false;
+
+    // Si la foto está cortada, girarla no soluciona el problema.
+    if (resultado.fotoCortada) {
+      marcas.ocr = Date.now();
+
+      return res.status(400).json({
+        error: resultado.error,
+        suggestion: resultado.suggestion,
+      });
+    }
+
+    // SEGUNDO INTENTO: únicamente si el texto no pasó la validación.
+    if (!resultado.valid) {
+      console.warn(
+        "Primera lectura inválida:",
+        resultado.error
+      );
+
+      console.log("Girando imagen 180 grados para reintentar...");
+
+      orientationRetried = true;
+
+      const rotatedBuffer = await sharp(processedBuffer)
+        .rotate(180)
+        .jpeg({ quality: 100, mozjpeg: true })
+        .toBuffer();
+
+      resultado = await ejecutarOCR(
+        rotatedBuffer,
+        imageWidth,
+        imageHeight
+      );
+
+      if (resultado.fotoCortada) {
+        marcas.ocr = Date.now();
+
+        return res.status(400).json({
+          error: resultado.error,
+          suggestion: resultado.suggestion,
+        });
+      }
+    }
+
+    marcas.ocr = Date.now();
+
+    console.log(
+      "RAM:",
+      Math.round(process.memoryUsage().rss / 1048576),
+      "MB"
+    );
+
+    // Si tampoco funcionó la segunda lectura, rechazamos la foto.
+    if (!resultado.valid) {
+      console.warn(
+        "Los dos intentos de OCR fallaron. Último error:",
+        resultado.error
+      );
+
+      return res.status(400).json({
+        error: "No se pudo leer correctamente la hoja",
+        suggestion:
+          "Colocá la hoja en posición vertical, asegurate de que esté derecha y volvé a sacar la foto.",
+        firstAttemptFailed: true,
+        secondAttemptFailed: true,
+        lastReason: resultado.error,
+        debug: resultado.debug,
+        rawText: resultado.data?.ParsedResults
+          ?.map((r) => r.ParsedText)
+          .join("\n") || "",
+      });
+    }
+
+    const validation = resultado.validation;
+    const segmentation = resultado.segmentation;
+
+    console.log(
+      orientationRetried
+        ? "Texto válido después de girar la imagen 180 grados."
+        : "Texto válido en el primer intento."
+    );
+
+    console.log("Texto válido y limpio:", validation.stats);
+
+    if (process.env.DUMP_TEXT) {
       console.log(
-        ` Segmentación: se descartaron ${segmentation.discardedLines} línea(s) aislada(s) de ${segmentation.totalGroups} grupo(s) detectado(s)`
+        "FOTO_TEXTO " +
+        JSON.stringify({
+          archivo: req.file.originalname,
+          bytes: req.file.size,
+          texto: validation.text,
+          orientationRetried,
+        })
       );
     }
 
-    console.log("Texto crudo recibido:", rawText.length, "caracteres");
-
-    const validation = validateAndCleanText(rawText);
-
-    if (!validation.valid) {
-      console.warn("⚠️", validation.reason);
-      console.log("🐛 Debug info:", validation.debug);
-      return res.status(400).json({
-        error: validation.reason,
-        suggestion: validation.suggestion,
-        debug: validation.debug,
-        rawText: validation.text,
-      });
-    }
-
-    console.log(" Texto válido y limpio:", validation.stats);
-    if (process.env.DUMP_TEXT) {
-    console.log("FOTO_TEXTO " + JSON.stringify({ archivo: req.file.originalname, bytes: req.file.size, texto: validation.text }));
-    }
-    console.log(" Preview:", validation.text.slice(0, 150) + "...");
+    console.log(
+      "Preview:",
+      validation.text.slice(0, 150) + "..."
+    );
 
     return res.json({
       text: validation.text,
@@ -429,17 +568,22 @@ app.post("/ocr-upload", upload.single("file"), async (req, res) => {
       segmentation: {
         filtered: segmentation.filtered,
         discardedLines: segmentation.discardedLines || 0,
+        edgeLines: segmentation.edgeLines || 0,
       },
+      orientationRetried,
       processed: true,
     });
+
   } catch (err) {
-    console.error("❌ Error en OCR upload:", err.message);
+    console.error("Error en OCR upload:", err.message);
+
     return res.status(500).json({
       error: "Error al procesar la imagen",
       details: err.message,
     });
   }
 });
+
 
 const PORT = process.env.PORT || 3000;
 
