@@ -1,0 +1,38 @@
+REN (compresion)  2026-11-22T20:47:34.219Z
+Servidor: (sin red)
+
+== REN-04 Compresión con sharp: tiempo y memoria
+Resultado: APROBADA - 16 fotos x 2 rondas: mín 0.6 s, mediana 0.7 s, máx 0.9 s. RAM máxima 235 MB (fin ronda 1: 229 MB, fin ronda 2: 230 MB)
+  ronda 1 fayol-ajeno.jpg: 0.9 s, 2389 KB -> 338 KB, intentos 1, RAM 129 MB
+  ronda 1 fayol-base.jpg: 0.8 s, 2568 KB -> 317 KB, intentos 1, RAM 136 MB
+  ronda 1 fayol-lejos.jpg: 0.8 s, 3366 KB -> 349 KB, intentos 1, RAM 129 MB
+  ronda 1 fayol-reflejo.jpg: 0.7 s, 2230 KB -> 324 KB, intentos 1, RAM 126 MB
+  ronda 1 fayol-torcida.jpg: 0.7 s, 2840 KB -> 274 KB, intentos 1, RAM 221 MB
+  ronda 1 liderazgo-ajeno.jpg: 0.8 s, 2420 KB -> 353 KB, intentos 1, RAM 235 MB
+  ronda 1 liderazgo-base.jpg: 0.7 s, 2679 KB -> 332 KB, intentos 1, RAM 216 MB
+  ronda 1 liderazgo-cortado.jpg: 0.7 s, 2894 KB -> 230 KB, intentos 1, RAM 215 MB
+  ronda 1 liderazgo-poca-luz.jpg: 0.6 s, 3040 KB -> 382 KB, intentos 1, RAM 222 MB
+  ronda 1 liderazgo-torcida.jpg: 0.7 s, 2863 KB -> 359 KB, intentos 1, RAM 224 MB
+  ronda 1 plan-ajeno.jpg: 0.6 s, 2378 KB -> 311 KB, intentos 1, RAM 217 MB
+  ronda 1 plan-base.jpg: 0.7 s, 2438 KB -> 309 KB, intentos 1, RAM 218 MB
+  ronda 1 plan-cortado.jpg: 0.7 s, 2708 KB -> 320 KB, intentos 1, RAM 235 MB
+  ronda 1 plan-lejos.jpg: 0.7 s, 3397 KB -> 388 KB, intentos 1, RAM 218 MB
+  ronda 1 plan-poca-luz.jpg: 0.7 s, 3018 KB -> 510 KB, intentos 1, RAM 223 MB
+  ronda 1 plan-reflejo.jpg: 0.7 s, 2267 KB -> 351 KB, intentos 1, RAM 229 MB
+  ronda 2 fayol-ajeno.jpg: 0.7 s, 2389 KB -> 338 KB, intentos 1, RAM 214 MB
+  ronda 2 fayol-base.jpg: 0.6 s, 2568 KB -> 317 KB, intentos 1, RAM 223 MB
+  ronda 2 fayol-lejos.jpg: 0.6 s, 3366 KB -> 349 KB, intentos 1, RAM 222 MB
+  ronda 2 fayol-reflejo.jpg: 0.7 s, 2230 KB -> 324 KB, intentos 1, RAM 229 MB
+  ronda 2 fayol-torcida.jpg: 0.7 s, 2840 KB -> 274 KB, intentos 1, RAM 228 MB
+  ronda 2 liderazgo-ajeno.jpg: 0.7 s, 2420 KB -> 353 KB, intentos 1, RAM 223 MB
+  ronda 2 liderazgo-base.jpg: 0.7 s, 2679 KB -> 332 KB, intentos 1, RAM 217 MB
+  ronda 2 liderazgo-cortado.jpg: 0.7 s, 2894 KB -> 230 KB, intentos 1, RAM 217 MB
+  ronda 2 liderazgo-poca-luz.jpg: 0.7 s, 3040 KB -> 382 KB, intentos 1, RAM 228 MB
+  ronda 2 liderazgo-torcida.jpg: 0.7 s, 2863 KB -> 359 KB, intentos 1, RAM 126 MB
+  ronda 2 plan-ajeno.jpg: 0.7 s, 2378 KB -> 311 KB, intentos 1, RAM 230 MB
+  ronda 2 plan-base.jpg: 0.6 s, 2438 KB -> 309 KB, intentos 1, RAM 226 MB
+  ronda 2 plan-cortado.jpg: 0.7 s, 2708 KB -> 320 KB, intentos 1, RAM 224 MB
+  ronda 2 plan-lejos.jpg: 0.7 s, 3397 KB -> 388 KB, intentos 1, RAM 224 MB
+  ronda 2 plan-poca-luz.jpg: 0.7 s, 3018 KB -> 510 KB, intentos 1, RAM 228 MB
+  ronda 2 plan-reflejo.jpg: 0.6 s, 2267 KB -> 351 KB, intentos 1, RAM 230 MB
+

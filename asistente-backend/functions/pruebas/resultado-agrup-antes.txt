@@ -1,0 +1,40 @@
+﻿Ô£ö UNI-AGRUP-01 sin renglones (0.8794ms)
+Ô£ö UNI-AGRUP-02 un solo rengl├│n (0.2302ms)
+Ô£ö UNI-AGRUP-03 ordena los renglones de arriba hacia abajo (0.1527ms)
+Ô£ö UNI-AGRUP-04 descarta un rengl├│n de otra hoja en la esquina de abajo a la derecha (0.1349ms)
+Ô£û UNI-AGRUP-05 descarta un rengl├│n de otra hoja a media distancia (decisi├│n de dise├▒o) (0.6581ms)
+Ô£ö UNI-AGRUP-06 con dos grupos lejanos se queda con el que tiene m├ís caracteres (0.1455ms)
+Ô£ö UNI-AGRUP-07 junta los renglones de varias p├íginas (0.1316ms)
+Ô£ö UNI-AGRUP-08 rengl├│n con la lista de palabras vac├¡a no rompe (0.1866ms)
+Ô£ö UNI-AGRUP-09 el resultado es el mismo con una foto del doble de tama├▒o (0.2145ms)
+Ôä╣ tests 9
+Ôä╣ suites 0
+Ôä╣ pass 8
+Ôä╣ fail 1
+Ôä╣ cancelled 0
+Ôä╣ skipped 0
+Ôä╣ todo 0
+Ôä╣ duration_ms 251.6181
+
+Ô£û failing tests:
+
+test at pruebas\agrup.test.js:71:1
+Ô£û UNI-AGRUP-05 descarta un rengl├│n de otra hoja a media distancia (decisi├│n de dise├▒o) (0.6581ms)
+  AssertionError [ERR_ASSERTION]: No descart├│ el rengl├│n de otra hoja a media distancia
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\agrup.test.js:74:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

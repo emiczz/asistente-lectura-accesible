@@ -1,0 +1,7 @@
+archivo | peso_original_KB | ancho_original | alto_original | orientacion_EXIF | ancho_final | alto_final | peso_final_KB | intentos | redujo_a_1200 | recorte_ancho_px | recorte_alto_px | bordes_recortables | variacion_borde_menor | orientacion_ok | tiempo_ms | estado
+UNI-COMPRES-01.jpeg | 2872 | 4032 | 3024 | 6 | 1397 | 1800 | 368 | 1 | no | 0 | 0 | 0 | 29 | sí | 736 | OK
+UNI-COMPRES-02.jpg | 15 | 425 | 470 | sin dato | 425 | 470 | 17 | 1 | no | 0 | 0 | 0 | 83 | no aplica | 53 | OK
+UNI-COMPRES-04.jpeg | 2630 | 4032 | 3024 | 6 | 1426 | 1800 | 372 | 1 | no | 0 | 0 | 0 | 28 | sí | 730 | OK
+UNI-COMPRES-05.jpeg | 3798 | 4032 | 3024 | 6 | 1196 | 1800 | 337 | 1 | no | 0 | 0 | 0 | 25 | sí | 726 | OK
+
+4 de 4 fotos cumplen (menos de 950 KB, hasta 3 intentos y lado máximo de 1800).

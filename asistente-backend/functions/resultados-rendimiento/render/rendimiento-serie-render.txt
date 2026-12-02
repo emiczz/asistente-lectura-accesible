@@ -1,0 +1,20 @@
+REN (serie)  2026-11-22T02:05:55.614Z
+Servidor: https://asistente-backend-qfhg.onrender.com
+
+== REN-01 Sesión de 10 fotos seguidas
+Resultado: FALLIDA - 10 fotos seguidas: mín 29.1 s, mediana 32.3 s, máx 33.8 s. Mediana de las primeras 3: 31.4 s, de las últimas 3: 29.4 s. Alguna foto superó los 30 s que espera la app
+  #1 fayol-base.jpg: status 200, total 32.2 s, compresión 23.4 s, OCR.space 2.5 s, RAM 150 MB
+  #2 liderazgo-base.jpg: status 200, total 31.4 s, compresión 23.2 s, OCR.space 2.5 s, RAM 179 MB
+  #3 plan-base.jpg: status 200, total 30.6 s, compresión 22.9 s, OCR.space 2.3 s, RAM 200 MB
+  #4 fayol-torcida.jpg: status 200, total 32.5 s, compresión 24.0 s, OCR.space 2.0 s, RAM 223 MB
+  #5 liderazgo-torcida.jpg: status 200, total 32.7 s, compresión 24.1 s, OCR.space 2.3 s, RAM 230 MB
+  #6 plan-poca-luz.jpg: status 200, total 32.3 s, compresión 22.8 s, OCR.space 2.5 s, RAM 237 MB
+  #7 liderazgo-poca-luz.jpg: status 200, total 33.5 s, compresión 21.7 s, OCR.space 2.8 s, RAM 240 MB
+  #8 fayol-reflejo.jpg: status 200, total 29.1 s, compresión 21.6 s, OCR.space 2.3 s, RAM 241 MB
+  #9 plan-reflejo.jpg: status 200, total 29.4 s, compresión 21.3 s, OCR.space 2.5 s, RAM 250 MB
+  #10 plan-lejos.jpg: status 200, total 33.8 s, compresión 23.9 s, OCR.space 2.5 s, RAM 251 MB
+
+== REN-02 Tiempo por etapa y RAM por foto
+Resultado: APROBADA - Compresión: mín 21.3 s, mediana 23.1 s, máx 24.1 s. OCR.space: mín 2.0 s, mediana 2.5 s, máx 2.8 s (el servidor le da hasta 30 s). RAM: primera 150 MB, última 251 MB, máxima 251 MB
+
+
