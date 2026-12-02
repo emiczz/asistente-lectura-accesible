@@ -1,0 +1,4 @@
+﻿foto;documento;condicion;peso_original_KB;respuesta;http;acierto_pct;ruido_pct;lineas_descartadas;palabras_devueltas;peso_enviado;ms;estado;detalle
+"fayol-base.jpg";"fayol";"base";"274";"texto";"200";"100";"0";"";"313";"";"4132";"APROBADA";""
+"liderazgo-base.jpg";"liderazgo";"base";"309";"texto";"200";"100";"0";"";"558";"";"3815";"APROBADA";""
+"plan-base.jpg";"plan";"base";"284";"texto";"200";"100";"0";"";"302";"";"3339";"APROBADA";""

@@ -1,0 +1,20 @@
+REN (serie)  2026-11-17T10:18:34.626Z
+Servidor: http://localhost:3000
+
+== REN-01 Sesión de 10 fotos seguidas
+Resultado: APROBADA - 10 fotos seguidas: mín 3.5 s, mediana 7.3 s, máx 10.0 s. Mediana de las primeras 3: 3.8 s, de las últimas 3: 7.9 s
+  #1 fayol-base.jpg: status 200, total 3.5 s, compresión 0.6 s, OCR.space 2.8 s, RAM 105 MB
+  #2 liderazgo-base.jpg: status 200, total 7.2 s, compresión 0.7 s, OCR.space 6.5 s, RAM 116 MB
+  #3 plan-base.jpg: status 200, total 3.8 s, compresión 0.7 s, OCR.space 3.1 s, RAM 109 MB
+  #4 fayol-torcida.jpg: status 200, total 6.4 s, compresión 0.7 s, OCR.space 5.7 s, RAM 207 MB
+  #5 liderazgo-torcida.jpg: status 200, total 7.5 s, compresión 0.8 s, OCR.space 6.7 s, RAM 196 MB
+  #6 plan-poca-luz.jpg: status 200, total 7.9 s, compresión 0.7 s, OCR.space 7.2 s, RAM 209 MB
+  #7 liderazgo-poca-luz.jpg: status 200, total 7.3 s, compresión 0.7 s, OCR.space 6.6 s, RAM 215 MB
+  #8 fayol-reflejo.jpg: status 200, total 7.9 s, compresión 0.7 s, OCR.space 7.2 s, RAM 210 MB
+  #9 plan-reflejo.jpg: status 200, total 4.5 s, compresión 0.9 s, OCR.space 3.5 s, RAM 217 MB
+  #10 plan-lejos.jpg: status 200, total 10.0 s, compresión 0.8 s, OCR.space 9.2 s, RAM 217 MB
+
+== REN-02 Tiempo por etapa y RAM por foto
+Resultado: APROBADA - Compresión: mín 0.6 s, mediana 0.7 s, máx 0.9 s. OCR.space: mín 2.8 s, mediana 6.5 s, máx 9.2 s (el servidor le da hasta 30 s). RAM: primera 105 MB, última 217 MB, máxima 217 MB
+
+

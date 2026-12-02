@@ -1,0 +1,115 @@
+﻿✔ UNI-FILTRO-01 texto vacío (0.8808ms)
+✔ UNI-FILTRO-02 solo espacios (0.0951ms)
+✔ UNI-FILTRO-03 frase normal (0.3928ms)
+✔ UNI-FILTRO-04 otra frase normal (0.1218ms)
+✔ UNI-FILTRO-05 texto fragmentado (0.1182ms)
+✔ UNI-FILTRO-06 frase real con basura al final (0.0978ms)
+✔ UNI-FILTRO-07 pocas palabras cortas (0.1015ms)
+✔ UNI-FILTRO-08 algunas palabras cortas (0.1007ms)
+✔ UNI-FILTRO-09 palabras cortas cerca del límite (0.1208ms)
+✖ UNI-FILTRO-10 palabras cortas por encima del límite (1) (0.6809ms)
+✖ UNI-FILTRO-11 palabras cortas por encima del límite (2) (0.1705ms)
+✔ UNI-FILTRO-12 une la palabra cortada con guion (0.1274ms)
+✔ UNI-FILTRO-13 reduce los saltos de línea de más (0.0909ms)
+✔ UNI-FILTRO-14 reduce los espacios repetidos (0.0687ms)
+✔ UNI-FILTRO-15 conserva la ñ y los acentos (0.0732ms)
+✔ UNI-FILTRO-16 texto con fecha y números (0.0907ms)
+✔ UNI-FILTRO-17 párrafo de varios renglones (0.0988ms)
+✔ UNI-FILTRO-18 consigna con signos de puntuación y acentos (0.0649ms)
+✔ UNI-FILTRO-19 texto de solo números (0.081ms)
+✖ UNI-FILTRO-20 lista numerada con texto legible (0.3063ms)
+✖ UNI-FILTRO-21 letras y números mezclados (0.1162ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 17
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 243.4509
+
+✖ failing tests:
+
+test at pruebas\filtro.test.js:61:1
+✖ UNI-FILTRO-10 palabras cortas por encima del límite (1) (0.6809ms)
+  AssertionError [ERR_ASSERTION]: Rechazó una frase normal
+  
+  false !== true
+  
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\filtro.test.js:63:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at pruebas\filtro.test.js:66:1
+✖ UNI-FILTRO-11 palabras cortas por encima del límite (2) (0.1705ms)
+  AssertionError [ERR_ASSERTION]: Rechazó una frase normal
+  
+  false !== true
+  
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\filtro.test.js:68:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at pruebas\filtro.test.js:128:1
+✖ UNI-FILTRO-20 lista con marcadores sueltos (0.3063ms)
+  AssertionError [ERR_ASSERTION]: Rechazó una lista legible
+  
+  false !== true
+  
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\filtro.test.js:130:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at pruebas\filtro.test.js:133:1
+✖ UNI-FILTRO-21 letras y números mezclados (0.1162ms)
+  AssertionError [ERR_ASSERTION]: Aceptó un texto sin sentido
+  
+  true !== false
+  
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\filtro.test.js:135:10)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:787:18)
+      at Test.postRun (node:internal/test_runner/test:1247:19)
+      at Test.run (node:internal/test_runner/test:1175:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

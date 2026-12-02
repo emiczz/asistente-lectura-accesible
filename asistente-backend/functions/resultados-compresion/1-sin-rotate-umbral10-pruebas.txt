@@ -1,0 +1,53 @@
+   Intento 1: 344 KB (calidad: 85)
+✅ Imagen procesada: 344 KB
+✔ UNI-COMPRES-01 imagen de gran tamaño queda por debajo de 950 KB (681.2688ms)
+   Intento 1: 17 KB (calidad: 85)
+✅ Imagen procesada: 17 KB
+✔ UNI-COMPRES-02 imagen pequeña no se agranda (56.3838ms)
+   Intento 1: 3 KB (calidad: 85)
+✅ Imagen procesada: 3 KB
+✔ UNI-COMPRES-03 imagen de un solo color no falla (imagen generada por código) (127.7153ms)
+   Intento 1: 349 KB (calidad: 85)
+✅ Imagen procesada: 349 KB
+✖ UNI-COMPRES-04 orientación de una foto girada: sale derecha (EXIF) (644.4111ms)
+   Intento 1: 377 KB (calidad: 85)
+✅ Imagen procesada: 377 KB
+✖ UNI-COMPRES-05 recorte de bordes uniformes de la foto (702.5903ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 3
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5908.1093
+
+✖ failing tests:
+
+test at pruebas\compresion.test.js:45:1
+✖ UNI-COMPRES-04 orientación de una foto girada: sale derecha (EXIF) (644.4111ms)
+  AssertionError [ERR_ASSERTION]: La foto entró de 4032x3024 (orientación 6) y salió de 1800x1350, sin girar
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\compresion.test.js:56:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: true,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at pruebas\compresion.test.js:58:1
+✖ UNI-COMPRES-05 recorte de bordes uniformes de la foto (702.5903ms)
+  AssertionError [ERR_ASSERTION]: No se recortó: quedó de 1800x1350 y sin recorte sería 1800x1350 (lado largo x lado corto)
+      at TestContext.<anonymous> (C:\Users\Emiliano\Desktop\app-practica\asistente-lectura-accesible\asistente-backend\functions\pruebas\compresion.test.js:72:10)
+      at async Test.run (node:internal/test_runner/test:1125:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:787:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

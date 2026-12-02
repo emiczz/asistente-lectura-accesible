@@ -1,0 +1,29 @@
+﻿✔ UNI-FILTRO-01 texto vacío (0.8532ms)
+✔ UNI-FILTRO-02 solo espacios (0.098ms)
+✔ UNI-FILTRO-03 frase normal (1.097ms)
+✔ UNI-FILTRO-04 otra frase normal (0.1635ms)
+✔ UNI-FILTRO-05 texto fragmentado (0.1275ms)
+✔ UNI-FILTRO-06 frase real con basura al final (0.0992ms)
+✔ UNI-FILTRO-07 pocas palabras cortas (0.107ms)
+✔ UNI-FILTRO-08 algunas palabras cortas (0.0997ms)
+✔ UNI-FILTRO-09 palabras cortas cerca del límite (0.1125ms)
+✔ UNI-FILTRO-10 palabras cortas por encima del límite (1) (0.1548ms)
+✔ UNI-FILTRO-11 palabras cortas por encima del límite (2) (0.1283ms)
+✔ UNI-FILTRO-12 une la palabra cortada con guion (0.1133ms)
+✔ UNI-FILTRO-13 reduce los saltos de línea de más (0.0927ms)
+✔ UNI-FILTRO-14 reduce los espacios repetidos (0.1095ms)
+✔ UNI-FILTRO-15 conserva la ñ y los acentos (0.104ms)
+✔ UNI-FILTRO-16 texto con fecha y números (0.0868ms)
+✔ UNI-FILTRO-17 párrafo de varios renglones (0.0851ms)
+✔ UNI-FILTRO-18 consigna con signos de puntuación y acentos (0.084ms)
+✔ UNI-FILTRO-19 texto de solo números (0.0898ms)
+✔ UNI-FILTRO-20 lista numerada con texto legible (0.2078ms)
+✔ UNI-FILTRO-21 letras y números mezclados (0.1991ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4371.9077

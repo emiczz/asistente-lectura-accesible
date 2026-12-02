@@ -1,0 +1,23 @@
+   Intento 1: 368 KB (calidad: 85)
+✅ Imagen procesada: 368 KB
+✔ UNI-COMPRES-01 imagen de gran tamaño queda por debajo de 950 KB (721.6454ms)
+   Intento 1: 17 KB (calidad: 85)
+✅ Imagen procesada: 17 KB
+✔ UNI-COMPRES-02 imagen pequeña no se agranda (58.4161ms)
+   Intento 1: 3 KB (calidad: 85)
+✅ Imagen procesada: 3 KB
+✔ UNI-COMPRES-03 imagen de un solo color no falla (imagen generada por código) (130.6493ms)
+   Intento 1: 372 KB (calidad: 85)
+✅ Imagen procesada: 372 KB
+✔ UNI-COMPRES-04 orientación de una foto girada: sale derecha (EXIF) (691.1755ms)
+   Intento 1: 337 KB (calidad: 85)
+✅ Imagen procesada: 337 KB
+✔ UNI-COMPRES-05 recorte de bordes uniformes de la foto (836.4782ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2667.1789

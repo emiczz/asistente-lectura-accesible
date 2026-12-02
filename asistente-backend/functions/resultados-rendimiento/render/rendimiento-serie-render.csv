@@ -1,0 +1,3 @@
+﻿"id";"prueba";"estado";"detalle"
+"REN-01";"Sesión de 10 fotos seguidas";"FALLIDA";"10 fotos seguidas: mín 29.1 s, mediana 32.3 s, máx 33.8 s. Mediana de las primeras 3: 31.4 s, de las últimas 3: 29.4 s. Alguna foto superó los 30 s que espera la app"
+"REN-02";"Tiempo por etapa y RAM por foto";"APROBADA";"Compresión: mín 21.3 s, mediana 23.1 s, máx 24.1 s. OCR.space: mín 2.0 s, mediana 2.5 s, máx 2.8 s (el servidor le da hasta 30 s). RAM: primera 150 MB, última 251 MB, máxima 251 MB"

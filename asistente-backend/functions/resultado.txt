@@ -1,0 +1,53 @@
+﻿(Sin diccionario: la columna 'fin no-palabra' va a salir vac├¡a. Ver instrucciones arriba.)
+
+TABLA 1. Cada celda: acierto/ruido en %  (APR = cumple 90% y 10%)
+
+foto                  centro 0.3    centro 0.1    hueco 3       hueco 4       hueco 5       hueco 4+b1    hueco 4+b3    hueco 5+b3    
+fayol-ajeno           100/ 14       100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+fayol-base            100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+fayol-lejos           100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+fayol-reflejo         100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+fayol-torcida          99/  0 APR    99/  0 APR    99/  0 APR    99/  0 APR    99/  0 APR    99/  0 APR    99/  0 APR    99/  0 APR   
+liderazgo-ajeno       100/ 12        96/  0 APR   100/  0 APR   100/ 12       100/ 12       100/  0 APR   100/  0 APR   100/  0 APR   
+liderazgo-base        100/  0 APR    95/  0 APR    71/  0       100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+liderazgo-cortado      49/  6        49/  6        49/  6        49/  6        49/  6        49/  6        49/  6        49/  6       
+liderazgo-poca-luz     99/  1 APR    96/  1 APR    71/  1        99/  1 APR    99/  1 APR    99/  1 APR    99/  1 APR    99/  1 APR   
+liderazgo-torcida     100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+plan-ajeno            100/ 21        99/  8 APR    98/  1 APR    98/  1 APR    99/  1 APR    98/  1 APR    98/  1 APR    99/  1 APR   
+plan-base             100/  0 APR    97/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+plan-cortado           63/  9        63/  9        63/  9        63/  9        63/  9        10/  0        10/  0        10/  0       
+plan-lejos            100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+plan-poca-luz         100/  0 APR    97/  0 APR    99/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+plan-reflejo          100/  0 APR    97/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   100/  0 APR   
+
+Resumen por variante (sin contar las fotos 'cortado'):
+  centro 0.3     aprobadas 11 de 14   ajeno aprobadas 0 de 3
+  centro 0.1     aprobadas 14 de 14   ajeno aprobadas 3 de 3
+  hueco 3        aprobadas 12 de 14   ajeno aprobadas 3 de 3
+  hueco 4        aprobadas 13 de 14   ajeno aprobadas 2 de 3
+  hueco 5        aprobadas 13 de 14   ajeno aprobadas 2 de 3
+  hueco 4+b1     aprobadas 14 de 14   ajeno aprobadas 3 de 3
+  hueco 4+b3     aprobadas 14 de 14   ajeno aprobadas 3 de 3
+  hueco 5+b3     aprobadas 14 de 14   ajeno aprobadas 3 de 3
+
+TABLA 2. Renglones del bloque principal (hueco 4) que tocan el borde de la foto (para la regla de 'cortado')
+foto                  todas(1%)  1%    3%    5%    izq3%  der3%  renglones  fin no-palabra (evaluados)
+fayol-ajeno            15%        0%    0%    0%    0%     0%   31         -
+fayol-base              0%        0%    0%    0%    0%     0%   34         -
+fayol-lejos             0%        0%    0%    0%    0%     0%   34         -
+fayol-reflejo           0%        0%    0%    0%    0%     0%   31         -
+fayol-torcida           0%        0%    0%    0%    0%     0%   34         -
+liderazgo-ajeno        40%       40%   40%   40%   40%     0%   65         -
+liderazgo-base          0%        0%    0%    0%    0%     0%   43         -
+liderazgo-cortado       0%        0%    0%    0%    0%     0%   39         -
+liderazgo-poca-luz      0%        0%    0%    0%    0%     0%   39         -
+liderazgo-torcida       0%        0%    0%    3%    0%     0%   39         -
+plan-ajeno             21%        0%    0%    0%    0%     0%   40         -
+plan-base               0%        0%    0%    0%    0%     0%   36         -
+plan-cortado           76%       76%   76%   76%    0%    76%   37         -
+plan-lejos              0%        0%    0%    0%    0%     0%   36         -
+plan-poca-luz           0%        0%    0%    0%    0%     0%   37         -
+plan-reflejo            0%        0%    0%    0%    0%     0%   36         -
+
+La variante buena aprueba las fotos de ajeno SIN perder ninguna de las dem├ís.
+En la tabla 2, las fotos 'cortado' tendr├¡an que mostrar un porcentaje alto (en 'borde' o en 'fin no-palabra') y las dem├ís, cercano a 0.
